@@ -16,7 +16,9 @@ def load_meta():
     except Exception: return {}
 
 def known_custom(key):
-    try: return set(json.load(open(key + '_custom.json')).keys())
+    try:
+        c = json.load(open(key + '_custom.json'))
+        return set(c.keys()) if isinstance(c, dict) else {x.get('id') for x in c}
     except Exception: return set()
 
 def write_scores(key, d, version, offset=None):
