@@ -27,11 +27,11 @@ def write_scores(key, d, version, offset=None):
         c = s.get('char')
         if c and str(c).startswith('cu') and c not in known:
             dropped.append((s.get('name'), c)); s.pop('char')
-    json.dump(d, open(key + '.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    with open(key + '.json', 'w') as f: json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
     m = load_meta(); e = m.setdefault(key, {})
     e['version'] = version; e['updatedAt'] = d.get('updatedAt')
     if offset: e['offset'] = int(offset)
-    json.dump(m, open('meta.json', 'w'), ensure_ascii=False, indent=1)
+    with open('meta.json', 'w') as f: json.dump(m, f, ensure_ascii=False, indent=1)
     print(key, 'students', len(d['students']), 'events', len(d['events']), 'updatedAt', d.get('updatedAt'))
     if dropped: print('DIQQAT: yangi personaj rasmi repoda yo\'q (full rejimda yangilang):', dropped)
 
@@ -63,7 +63,7 @@ if __name__ == '__main__':
         d = json.loads(t[a:z].replace('<\\/', '</'))
         cu = d.get('custom', {})
         s = json.dumps(cu, ensure_ascii=False, separators=(',', ':'))
-        open(key + '_custom.json', 'w').write(s)
+        with open(key + '_custom.json', 'w') as f: f.write(s)
         m = load_meta(); m.setdefault(key, {})['custom'] = hashlib.sha1(s.encode()).hexdigest()[:12]
-        json.dump(m, open('meta.json', 'w'), ensure_ascii=False, indent=1)
+        with open('meta.json', 'w') as f: json.dump(m, f, ensure_ascii=False, indent=1)
         write_scores(key, d, ver)
